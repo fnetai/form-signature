@@ -128,3 +128,41 @@ test('not required: an empty signature is sent as no answer', async () => {
   assert.deepEqual(answers, [undefined]);
   await screen.remove();
 });
+
+test('the answer it gave before is there to start with: a typed name, or a drawing', async () => {
+  let { answers, screen } = await show({ required: true, value: { kind: 'typed', text: 'Ada Lovelace' } });
+  assert.equal(q('[data-typed]').value, 'Ada Lovelace', 'typing is shown, with the name in its field');
+  await ok();
+  assert.deepEqual(answers, [{ kind: 'typed', text: 'Ada Lovelace' }]);
+  await screen.remove();
+
+  const drawn = { kind: 'drawn', svg: svgOf([[[10, 20], [30, 40]]]), strokes: 1 };
+  ({ answers, screen } = await show({ required: true, value: drawn }));
+  assert.ok(q('[data-kept]'), 'the drawing of before is shown');
+  assert.equal(q('[data-here]'), null);
+  assert.equal(q('[data-clear]').disabled, false);
+  await ok();
+  assert.equal(answers[0], drawn, 'sent again as it is, without drawing');
+  await screen.remove();
+
+  // Drawing starts a new signature; Clear takes the one of before away.
+  ({ answers, screen } = await show({ required: true, value: drawn }));
+  await stroke([[100, 100], [120, 120]]);
+  assert.equal(q('[data-kept]'), null);
+  await ok();
+  assert.equal(answers[0].svg, svgOf([[[100, 100], [120, 120]]]));
+  await screen.remove();
+
+  ({ answers, screen } = await show({ required: true, value: drawn }));
+  await click(q('[data-clear]'));
+  assert.equal(q('[data-kept]'), null);
+  await ok();
+  assert.equal(message(), 'Please sign.');
+  assert.deepEqual(answers, []);
+  await screen.remove();
+
+  // A way that is not offered is not opened by an answer of before.
+  ({ screen } = await show({ modes: ['draw'], value: { kind: 'typed', text: 'Ada' } }));
+  assert.equal(q('[data-typed]'), null);
+  await screen.remove();
+});

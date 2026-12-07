@@ -67,11 +67,21 @@ export default (props) => {
 
   const modes = (Array.isArray(input.modes) ? input.modes : ['draw', 'type']).filter(mode => mode === 'draw' || mode === 'type');
   const ways = modes.length > 0 ? modes : ['draw', 'type'];
-  const [mode, setMode] = React.useState(ways[0]);
+  // What the form answered before (input.value: its own answer). A typed name is in its
+  // field again, a drawing is shown as it was. So a person who comes back to the question
+  // finds the signature, and a flow that keeps its screens gives the answer back this way.
+  const was = input.value;
+  const wasTyped = was?.kind === 'typed' && typeof was.text === 'string' && ways.includes('type');
+  const wasDrawn = was?.kind === 'drawn' && typeof was.svg === 'string' && ways.includes('draw');
+
+  const [mode, setMode] = React.useState(wasTyped ? 'type' : (wasDrawn ? 'draw' : ways[0]));
 
   // What is drawn: the strokes, each a list of points in the box of the drawing.
   const [strokes, setStrokes] = React.useState([]);
-  const [text, setText] = React.useState('');
+  const [text, setText] = React.useState(wasTyped ? was.text : '');
+
+  // The drawing of before: kept as it is until the person draws anew or clears it.
+  const [kept, setKept] = React.useState(wasDrawn ? was : undefined);
 
   const pad = React.useRef(null);
   const drawing = React.useRef(false);
@@ -94,7 +104,7 @@ export default (props) => {
     const box = pad.current?.getBoundingClientRect?.();
     if (box?.width && box?.height) setHigh(Math.round((box.height / box.width) * WIDE));
   };
-  const empty = strokes.length === 0;
+  const empty = strokes.length === 0 && !kept;
   React.useEffect(() => {
     if (mode !== 'draw' || !empty) return undefined;
     measure();
@@ -116,6 +126,8 @@ export default (props) => {
     drawing.current = true;
     pad.current?.setPointerCapture?.(event.pointerId);
     const point = pointOf(event);
+    // Drawing over the signature of before starts a new one.
+    setKept(undefined);
     setStrokes(now => [...now, [point]]);
   };
 
@@ -136,8 +148,9 @@ export default (props) => {
   // The answer: the same object until the signature changes.
   const answer = React.useMemo(() => {
     if (mode === 'type') return text.trim() === '' ? undefined : { kind: 'typed', text: text.trim() };
-    return strokes.length === 0 ? undefined : { kind: 'drawn', svg: svgOf(strokes, high), strokes: strokes.length };
-  }, [mode, strokes, text, high]);
+    if (strokes.length === 0) return kept;
+    return { kind: 'drawn', svg: svgOf(strokes, high), strokes: strokes.length };
+  }, [mode, strokes, text, high, kept]);
 
   React.useEffect(() => { input.onChange?.({ value: answer }); }, [answer]);
 
@@ -177,6 +190,17 @@ export default (props) => {
                 {strokes.map((points, index) => <path key={index} d={pathOf(points)} />)}
               </g>
             </svg>
+            {/* The drawing of before, in the colour of the page's ink (its own lines are black). */}
+            {kept && strokes.length === 0 && (() => {
+              const picture = `url("data:image/svg+xml;utf8,${encodeURIComponent(kept.svg)}")`;
+              return (
+                <span
+                  data-kept=""
+                  aria-hidden="true"
+                  style={{ position: 'absolute', inset: 0, background: 'currentColor', WebkitMaskImage: picture, maskImage: picture, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', pointerEvents: 'none' }}
+                />
+              );
+            })()}
             {/* The words are not part of the drawing, so they keep the size of words. */}
             {empty && (
               <span data-here="" aria-hidden="true" className="asya-label" style={{ position: 'absolute', insetInlineStart: '5%', insetBlockEnd: `${(45 / high) * 100 + 4}%`, margin: 0, fontWeight: 400, pointerEvents: 'none' }}>{labels.here}</span>
@@ -199,7 +223,7 @@ export default (props) => {
 
       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
         {mode === 'draw' && (
-          <button type="button" data-clear="" className="asya-option" disabled={strokes.length === 0} onClick={() => setStrokes([])} style={quiet}>{labels.clear}</button>
+          <button type="button" data-clear="" className="asya-option" disabled={empty} onClick={() => { setStrokes([]); setKept(undefined); }} style={quiet}>{labels.clear}</button>
         )}
         {ways.length > 1 && (
           <button type="button" data-switch="" className="asya-option" onClick={() => { asked.current = true; setMode(mode === 'draw' ? 'type' : 'draw'); }} style={quiet}>

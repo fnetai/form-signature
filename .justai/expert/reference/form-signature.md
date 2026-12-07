@@ -29,6 +29,7 @@ queries:
   - "How do I let people only type their name as a signature?"
   - "Why is the drawn signature an SVG and not a PNG?"
   - "Which Typeform question type does form-signature cover?"
+  - "Is the signature still there when a person goes back to the signature question?"
 
   # Noun/keyword phrases
   - "@fnet/form-signature"
@@ -53,7 +54,7 @@ queries:
 
 # `@fnet/form-signature`
 
-The reference for `@fnet/form-signature` 0.1.2, on
+The reference for `@fnet/form-signature` 0.1.3, on
 `@fnet/react-layout-asya` 0.2.5, built with the Flownet CLI after 1.28.0. Each statement
 about what the form does is a test in `tests/signature.test.mjs`, which draws with pointer
 events and types in a DOM. Drawing with a real pointer was tried in Chrome with the mouse
@@ -104,6 +105,7 @@ from the Flownet CLI after 1.28.0).
 | --- | --- |
 | `modes` | the ways to sign, in order: `draw`, `type`. Both unless said otherwise; the first is the one shown |
 | `required` | `true`: an empty signature cannot be sent |
+| `value` | the answer this form gave before: the signature is there to start with (from 0.1.3; see "A signature to start with") |
 | `labels` | the words the form says itself: `draw` (`Draw instead`), `type` (`Type instead`), `clear` (`Clear`), `here` (`Sign here`), `name` (`Your full name`) |
 | `messages` | the words to say: `required` (`Please sign.`) |
 | `hint` | the words beside the button, or `false` for none |
@@ -129,6 +131,19 @@ An object that says how it was signed:
   person looks at typing and comes back; what is sent is what is shown when sending.
 - **Without `required`**, an empty signature can be sent: the answer is `undefined`.
 - A typed name is sent without the spaces around it.
+
+### A signature to start with
+
+`input.value` takes the answer this form gave before, so that a person who comes back to
+the question finds the signature. A flow with `features: back: true` gives it back that
+way.
+
+- **A typed name** is in its field again, and typing is the way that is shown.
+- **A drawing** is shown in the place to sign as it was, in the colour of the words of the
+  page. Sending sends it as it is: the same answer. Drawing starts a new signature in its
+  place; `Clear` takes it away.
+- A way that the flow does not offer (`modes`) is not opened by an answer of before: the
+  form then starts empty.
 
 ### Showing or keeping a drawing
 
@@ -189,7 +204,8 @@ Read from the markup; a screen reader was not run.
 ## Looking at it
 
 `frun look` builds the demo page and serves it: `?show=sign` has both ways, `?show=draw` and
-`?show=type` one each. After sending, the page shows the answer as a picture. Looked at in
+`?show=type` one each. After sending, the page shows the answer as a picture, and `Again`
+shows the question once more with that answer to start with. Looked at in
 Chrome at 390×844, 320×568 and 1280×800; three strokes were drawn with the mouse, sent, and
 came back as the same picture.
 
@@ -197,6 +213,10 @@ The fault of 0.1.1 was found by going through a flow by hand in Chrome (`damage-
 the tests gave the name to the field, a person types where the keyboard is. In 0.1.2 a test
 holds where the keyboard is after `Type instead`, and in Chrome, in that flow built with
 0.1.2, `Type instead` with the mouse, the name typed at once and Enter sent the typed name.
+
+A signature to start with (0.1.3) was looked at in Chrome with this page: three strokes
+drawn and sent, then `Again`, which shows the question with the answer it had: the drawing
+was in its place, and `Clear` could be pressed.
 
 ## Tests
 
