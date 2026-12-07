@@ -195,8 +195,8 @@ came back as the same picture.
 
 The fault of 0.1.1 was found by going through a flow by hand in Chrome (`damage-report`):
 the tests gave the name to the field, a person types where the keyboard is. In 0.1.2 a test
-holds where the keyboard is after `Type instead`; in a browser 0.1.2 was not gone through
-again.
+holds where the keyboard is after `Type instead`, and in Chrome, in that flow built with
+0.1.2, `Type instead` with the mouse, the name typed at once and Enter sent the typed name.
 
 ## Tests
 
