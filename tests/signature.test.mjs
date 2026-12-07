@@ -83,6 +83,9 @@ test('typing instead: the answer is the name', async () => {
   assert.equal(q('[data-pad]'), null);
   assert.equal(q('[data-typed]').getAttribute('aria-label'), 'Your full name');
   assert.equal(q('[data-switch]').textContent, 'Draw instead');
+  // The person goes on typing: the keyboard is in the field, not on the button that was
+  // pressed (where a space in the name would have switched back to drawing).
+  assert.equal(document.activeElement, q('[data-typed]'), 'the keyboard is in the field of the name');
 
   await ok();
   assert.equal(message(), 'Please sign.');

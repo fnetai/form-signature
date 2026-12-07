@@ -53,7 +53,7 @@ queries:
 
 # `@fnet/form-signature`
 
-The reference for `@fnet/form-signature` 0.1.1, the first release, on
+The reference for `@fnet/form-signature` 0.1.2, on
 `@fnet/react-layout-asya` 0.2.5, built with the Flownet CLI after 1.28.0. Each statement
 about what the form does is a test in `tests/signature.test.mjs`, which draws with pointer
 events and types in a DOM. Drawing with a real pointer was tried in Chrome with the mouse
@@ -68,7 +68,8 @@ There are two ways to sign, and unless the flow says otherwise the person has bo
 
 - **Drawing**, with a finger, a pen or the mouse, on a line as on paper. `Clear` takes the
   drawing away.
-- **Typing** the name, shown in a handwriting typeface where the device has one.
+- **Typing** the name, shown in a handwriting typeface where the device has one. After
+  `Type instead` the keyboard is in the field of the name, so the person goes on typing.
 
 Drawing needs a pointer and typing does not. With both, a person who uses the keyboard
 only, or a screen reader, can sign as well; that is the reason the default is both.
@@ -183,6 +184,7 @@ Read from the markup; a screen reader was not run.
 | the answer is `undefined` | nothing was signed, and nothing asked for it | `required: true` |
 | the signature cannot be seen on a later screen | black lines on a dark background | give the picture a light background |
 | a step expects a text and gets an object | the answer says how it was signed | read `signature.kind`, then `signature.svg` or `signature.text` |
+| after `Type instead` what is typed goes nowhere, and a space leads back to drawing | `@fnet/form-signature` 0.1.1: the keyboard stayed on the button | 0.1.2 or later |
 
 ## Looking at it
 
@@ -190,6 +192,11 @@ Read from the markup; a screen reader was not run.
 `?show=type` one each. After sending, the page shows the answer as a picture. Looked at in
 Chrome at 390×844, 320×568 and 1280×800; three strokes were drawn with the mouse, sent, and
 came back as the same picture.
+
+The fault of 0.1.1 was found by going through a flow by hand in Chrome (`damage-report`):
+the tests gave the name to the field, a person types where the keyboard is. In 0.1.2 a test
+holds where the keyboard is after `Type instead`; in a browser 0.1.2 was not gone through
+again.
 
 ## Tests
 

@@ -32,7 +32,7 @@ a finger, a pen or the mouse, or types the name instead. A drawing is given to t
 the text of an SVG picture; a typed name as text. It is the frame of a screen
 (`@fnet/react-layout-asya`) with a place to sign in it.
 
-The documents describe `@fnet/form-signature` 0.1.1, the first release, on
+The documents describe `@fnet/form-signature` 0.1.2, on
 `@fnet/react-layout-asya` 0.2.5, built with the Flownet CLI after 1.28.0.
 
 ## Documents
