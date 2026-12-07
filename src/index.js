@@ -76,6 +76,17 @@ export default (props) => {
   const pad = React.useRef(null);
   const drawing = React.useRef(false);
 
+  // The person who asks to type goes on in the field of the name: the keyboard is put there,
+  // not left on the button that was pressed. Only after that button; a form that starts with
+  // typing leaves the first focus to the frame.
+  const typed = React.useRef(null);
+  const asked = React.useRef(false);
+  React.useEffect(() => {
+    if (!asked.current) return;
+    asked.current = false;
+    if (mode === 'type') typed.current?.focus?.();
+  }, [mode]);
+
   // The height of the box of the drawing, from the shape of the place on the screen. It is
   // taken when the screen is drawn and when its size changes, as long as nothing is drawn.
   const [high, setHigh] = React.useState(HIGH);
@@ -174,6 +185,7 @@ export default (props) => {
         )
         : (
           <input
+            ref={typed}
             className="asya-field"
             data-typed=""
             aria-label={labels.name}
@@ -190,7 +202,7 @@ export default (props) => {
           <button type="button" data-clear="" className="asya-option" disabled={strokes.length === 0} onClick={() => setStrokes([])} style={quiet}>{labels.clear}</button>
         )}
         {ways.length > 1 && (
-          <button type="button" data-switch="" className="asya-option" onClick={() => setMode(mode === 'draw' ? 'type' : 'draw')} style={quiet}>
+          <button type="button" data-switch="" className="asya-option" onClick={() => { asked.current = true; setMode(mode === 'draw' ? 'type' : 'draw'); }} style={quiet}>
             {mode === 'draw' ? labels.type : labels.draw}
           </button>
         )}
