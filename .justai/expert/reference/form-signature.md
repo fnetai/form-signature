@@ -221,4 +221,4 @@ was in its place, and `Clear` could be pressed.
 ## Tests
 
 `fnode build`, then `frun test`: `tests/signature.test.mjs` runs on the built package with
-React and a DOM (jsdom) from `.workspace`.
+React and a DOM (jsdom) from the workspace of the project, where `frun test` runs them.
